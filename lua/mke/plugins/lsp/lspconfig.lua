@@ -1,8 +1,5 @@
--- import lspconfig plugin safely
-local lspconfig_status, lspconfig = pcall(require, "lspconfig")
-if not lspconfig_status then
-	return
-end
+-- NOTE: Migrated from require('lspconfig') to vim.lsp.config (Neovim 0.11+)
+-- No longer need to import lspconfig plugin
 
 -- import cmp-nvim-lsp plugin safely
 local cmp_nvim_lsp_status, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
@@ -10,11 +7,8 @@ if not cmp_nvim_lsp_status then
 	return
 end
 
--- import typescript plugin safely
-local typescript_setup, typescript = pcall(require, "typescript")
-if not typescript_setup then
-	return
-end
+-- NOTE: typescript.nvim is deprecated and causes lspconfig warnings
+-- Using ts_ls directly instead
 
 local keymap = vim.keymap -- for conciseness
 
@@ -36,26 +30,25 @@ local on_attach = function(client, bufnr)
 	keymap.set("n", "]d", "<cmd>Lspsaga diagnostic_jump_next<CR>", opts) -- jump to next diagnostic in buffer
 	keymap.set("n", "K", "<cmd>Lspsaga hover_doc<CR>", opts) -- show documentation for what is under cursor
 	keymap.set("n", "<leader>o", "<cmd>LSoutlineToggle<CR>", opts) -- see outline on right hand side
-	keymap.set("n", "<leader>f", "<cmd>lua vim.lsp.buf.format { async = true }<CR>", opts) -- got to declaration
+	keymap.set("n", "<leader>f", "<cmd>lua vim.lsp.buf.format { async = true }<CR>", opts) -- format buffer
 
-	-- typescript specific keymaps (e.g. rename file and update imports)
-	if client.name == "tsserver" then
-		keymap.set("n", "<leader>rf", ":TypescriptRenameFile<CR>") -- rename file and update imports
-		keymap.set("n", "<leader>oi", ":TypescriptOrganizeImports<CR>") -- organize imports (not in youtube nvim video)
-		keymap.set("n", "<leader>ru", ":TypescriptRemoveUnused<CR>") -- remove unused variables (not in youtube nvim video)
-	end
+	-- NOTE: TypeScript-specific commands from typescript.nvim are no longer available
+	-- Use native LSP commands or install a maintained alternative like typescript-tools.nvim
 end
 
 -- used to enable autocompletion (assign to every lsp server config)
 local capabilities = cmp_nvim_lsp.default_capabilities()
 
 -- configure html server
-lspconfig["html"].setup({
+vim.lsp.config("html", {
 	capabilities = capabilities,
 	on_attach = on_attach,
 })
+vim.lsp.enable("html")
 
-lspconfig.rust_analyzer.setup({
+-- configure rust_analyzer server
+vim.lsp.config("rust_analyzer", {
+	capabilities = capabilities,
 	on_attach = on_attach,
 	settings = {
 		["rust-analyzer"] = {
@@ -76,144 +69,120 @@ lspconfig.rust_analyzer.setup({
 		},
 	},
 })
+vim.lsp.enable("rust_analyzer")
 
-lspconfig.jdtls.setup({
+-- configure jdtls server
+vim.lsp.config("jdtls", {
 	capabilities = capabilities,
 	on_attach = on_attach,
 })
+vim.lsp.enable("jdtls")
 
--- configure typescript server with plugin
-typescript.setup({
-	server = {
-		capabilities = capabilities,
-		on_attach = on_attach,
-	},
+-- configure typescript server (ts_ls)
+vim.lsp.config("ts_ls", {
+	capabilities = capabilities,
+	on_attach = on_attach,
 })
+vim.lsp.enable("ts_ls")
 
 -- configure css server
-lspconfig["cssls"].setup({
+vim.lsp.config("cssls", {
 	capabilities = capabilities,
 	on_attach = on_attach,
 })
+vim.lsp.enable("cssls")
 
-lspconfig["jdtls"].setup({
+-- configure gopls server
+vim.lsp.config("gopls", {
 	capabilities = capabilities,
 	on_attach = on_attach,
 })
+vim.lsp.enable("gopls")
 
-lspconfig["gopls"].setup({
-	capabilities = capabilities,
-	on_attach = on_attach,
-})
-
-lspconfig["csharp_ls"].setup({
-	capabilities = capabilities,
-	on_attach = on_attach,
-})
-
-lspconfig.texlab.setup({
-	capabilities = capabilities,
-	on_attach = on_attach,
-	-- settings = {
-	-- 	texlab = {
-	-- 		auxDirectory = ".",
-	-- 		bibtexFormatter = "texlab",
-	-- 		build = {
-	-- 			args = { "-pdf", "-interaction=nonstopmode", "-synctex=1", "%f" },
-	-- 			executable = "latexmk",
-	-- 			forwardSearchAfter = false,
-	-- 			onSave = true,
-	-- 		},
-	-- 		chktex = {
-	-- 			onEdit = false,
-	-- 			onOpenAndSave = false,
-	-- 		},
-	-- 		diagnosticsDelay = 300,
-	-- 		formatterLineLength = 80,
-	-- 		forwardSearch = {
-	-- 			args = {},
-	-- 		},
-	-- 		latexFormatter = "latexindent",
-	-- 		latexindent = {
-	-- 			modifyLineBreaks = true,
-	-- 		},
-	-- 	},
-	-- },
-})
-
-lspconfig["pyright"].setup({
-	capabilities = capabilities,
-	on_attach = on_attach,
-})
-
--- lspconfig["pyright"].setup({
+-- lspconfig.texlab.setup({
+-- 	capabilities = capabilities,
 -- 	on_attach = on_attach,
--- 	settings = {
--- 		pyright = { autoImportCompletion = true },
--- 		python = {
--- 			analysis = {
--- 				autoSearchPaths = true,
--- 				diagnosticMode = "openFilesOnly",
--- 				useLibraryCodeForTypes = true,
--- 				typeCheckingMode = "off",
+-- 	-- settings = {
+-- 	-- 	texlab = {
+-- 	-- 		auxDirectory = ".",
+-- 	-- 		bibtexFormatter = "texlab",
+-- 	-- 		build = {
+-- 	-- 			args = { "-pdf", "-interaction=nonstopmode", "-synctex=1", "%f" },
+-- 	-- 			executable = "latexmk",
+-- 	-- 			forwardSearchAfter = false,
+-- 	-- 			onSave = true,
+-- 	-- 		},
+-- 	-- 		chktex = {
+-- 	-- 			onEdit = false,
+-- 	-- 			onOpenAndSave = false,
+-- 	-- 		},
+-- 	-- 		diagnosticsDelay = 300,
+-- 	-- 		formatterLineLength = 80,
+-- 	-- 		forwardSearch = {
+-- 	-- 			args = {},
+-- 	-- 		},
+-- 	-- 		latexFormatter = "latexindent",
+-- 	-- 		latexindent = {
+-- 	-- 			modifyLineBreaks = true,
+-- 	-- 		},
+-- 	-- 	},
+-- 	-- },
+-- })
+
+-- configure pyright server
+vim.lsp.config("pyright", {
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
+vim.lsp.enable("pyright")
+
+-- configure bufls server
+vim.lsp.config("bufls", {
+	capabilities = capabilities,
+	on_attach = on_attach,
+})
+vim.lsp.enable("bufls")
+
+-- configure clangd server
+vim.lsp.config("clangd", {
+	capabilities = capabilities,
+	on_attach = on_attach,
+	root_dir = vim.fs.root(0, { ".git" }),
+})
+vim.lsp.enable("clangd")
+
+-- configure emmet language server
+-- capabilities.textDocument.completion.completionItem.snippetSupport = true
+--
+-- lspconfig.emmet_ls.setup({
+-- 	-- on_attach = on_attach,
+-- 	capabilities = capabilities,
+-- 	filetypes = {
+-- 		"css",
+-- 		"eruby",
+-- 		"html",
+-- 		"javascript",
+-- 		"javascriptreact",
+-- 		"less",
+-- 		"sass",
+-- 		"scss",
+-- 		"svelte",
+-- 		"pug",
+-- 		"typescriptreact",
+-- 		"vue",
+-- 	},
+-- 	init_options = {
+-- 		html = {
+-- 			options = {
+-- 				-- For possible options, see: https://github.com/emmetio/emmet/blob/master/src/config.ts#L79-L267
+-- 				["bem.enabled"] = true,
 -- 			},
 -- 		},
 -- 	},
 -- })
 
-lspconfig["bufls"].setup({
-	capabilities = capabilities,
-	on_attach = on_attach,
-})
-
--- lspconfig["pylsp"].setup({
--- 	capabilities = capabilities,
--- 	on_attach = on_attach,
--- })
-
--- lspconfig["ccls"].setup({
--- 	capabilities = capabilities,
--- 	on_attach = on_attach,
--- })
-
-lspconfig["clangd"].setup({
-	capabilities = capabilities,
-	on_attach = on_attach,
-	root_dir = lspconfig.util.root_pattern(".git"),
-})
-
--- configure emmet language server
-capabilities.textDocument.completion.completionItem.snippetSupport = true
-
-lspconfig.emmet_ls.setup({
-	-- on_attach = on_attach,
-	capabilities = capabilities,
-	filetypes = {
-		"css",
-		"eruby",
-		"html",
-		"javascript",
-		"javascriptreact",
-		"less",
-		"sass",
-		"scss",
-		"svelte",
-		"pug",
-		"typescriptreact",
-		"vue",
-	},
-	init_options = {
-		html = {
-			options = {
-				-- For possible options, see: https://github.com/emmetio/emmet/blob/master/src/config.ts#L79-L267
-				["bem.enabled"] = true,
-			},
-		},
-	},
-})
-
 -- configure lua server (with special settings)
-lspconfig.lua_ls.setup({
+vim.lsp.config("lua_ls", {
 	capabilities = capabilities,
 	on_attach = on_attach,
 	settings = {
@@ -229,10 +198,9 @@ lspconfig.lua_ls.setup({
 			},
 		},
 	},
-	root_dir = function(fname)
-		return lspconfig.util.root_pattern("init.lua", ".git")(fname) or lspconfig.util.path.dirname(fname)
-	end,
+	root_dir = vim.fs.root(0, { "init.lua", ".git" }),
 })
+vim.lsp.enable("lua_ls")
 
 -- require("nvim-rooter").setup({
 -- 	rooter_patterns = { ".git", ".hg", ".svn" },

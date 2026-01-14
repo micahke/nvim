@@ -9,6 +9,7 @@ local ensure_packer = function()
 	return false
 end
 
+
 local packer_bootstrap = ensure_packer()
 
 -- Autocommand that reloads neovim with this file is saved
@@ -24,6 +25,7 @@ if not status then
 	return
 end
 
+
 return packer.startup(function(use)
 	use("wbthomason/packer.nvim")
 	use("preservim/tagbar")
@@ -32,8 +34,8 @@ return packer.startup(function(use)
 	use("nvim-lua/plenary.nvim")
 
 	-- use("gruvbox-community/gruvbox")
-	use("morhetz/gruvbox")
-	-- use("ellisonleao/gruvbox.nvim")
+	-- use("morhetz/gruvbox")
+	use("micahke/gruvbox.nvim")
 	use("doums/darcula")
 	use("christoomey/vim-tmux-navigator")
 
@@ -49,7 +51,7 @@ return packer.startup(function(use)
 	use("nvim-tree/nvim-tree.lua")
 
 	-- icons
-	use("kyazdani42/nvim-web-devicons")
+	use("nvim-tree/nvim-web-devicons")
 
 	use("ranjithshegde/ccls.nvim")
 
@@ -66,7 +68,7 @@ return packer.startup(function(use)
 	use("hrsh7th/cmp-path") -- source for file system paths
 
 	-- github copilot
-	-- use("github/copilot.vim")
+	use("github/copilot.vim")
 
 	-- snippets
 	use("L3MON4D3/LuaSnip") -- snippet engine
@@ -80,24 +82,19 @@ return packer.startup(function(use)
 	-- configuring lsp servers
 	use("neovim/nvim-lspconfig") -- easily configure language servers
 	use("hrsh7th/cmp-nvim-lsp") -- for autocompletion
-	-- use({ "glepnir/lspsaga.nvim", branch = "main" }) -- enhanced lsp uis
-	use({
-		"glepnir/lspsaga.nvim",
-		branch = "main",
-		config = function()
-			require("lspsaga").setup({})
-		end,
-	})
-	use("jose-elias-alvarez/typescript.nvim") -- additional functionality for typescript server (e.g. rename file & update imports)
+	-- enhanced lsp uis (configured in lua/mke/plugins/lsp/lspsaga.lua)
+	use("nvimdev/lspsaga.nvim")
+	-- NOTE: typescript.nvim is deprecated and causes lspconfig warnings
+	-- use("jose-elias-alvarez/typescript.nvim")
 	use("onsails/lspkind.nvim") -- vs-code like icons for autocompletion
 
 	-- formatting & linting
-	use("jose-elias-alvarez/null-ls.nvim") -- configure formatters & linters
-	use("jayp0521/mason-null-ls.nvim") -- bridges gap b/w mason & null-ls
+	use("nvimtools/none-ls.nvim") -- configure formatters & linters (maintained fork of null-ls)
+	use("jay-babu/mason-null-ls.nvim") -- bridges gap b/w mason & null-ls
 
 	use("simrat39/rust-tools.nvim")
 
-	use("Shatur/neovim-tasks")
+	-- use("Shatur/neovim-tasks")
 
 	use("lunacookies/vim-colors-xcode")
 
@@ -106,7 +103,7 @@ return packer.startup(function(use)
 	-- treesitter configuration
 	use({
 		"nvim-treesitter/nvim-treesitter",
-		commit = "cc360a9beb1b30d172438f640e2c3450358c4086",
+		-- commit = "cc360a9beb1b30d172438f640e2c3450358c4086",
 		run = function()
 			local ts_update = require("nvim-treesitter.install").update({ with_sync = true })
 			ts_update()
@@ -150,6 +147,19 @@ return packer.startup(function(use)
 	-- 		require("nvim-rooter").setup()
 	-- 	end,
 	-- })
+	use({
+		"olimorris/codecompanion.nvim",
+		config = function()
+			require("codecompanion").setup()
+		end,
+		requires = {
+			"nvim-lua/plenary.nvim",
+			"nvim-treesitter/nvim-treesitter",
+			"hrsh7th/nvim-cmp", -- Optional: For using slash commands and variables in the chat buffer
+			"nvim-telescope/telescope.nvim", -- Optional: For using slash commands
+			"stevearc/dressing.nvim", -- Optional: Improves `vim.ui.select`
+		},
+	})
 
 	if packer_bootstrap then
 		require("packer").sync()
